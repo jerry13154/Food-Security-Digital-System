@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Security Digital System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #60ad5e;
+            --primary-dark: #005005;
+            --secondary: #ff8f00;
+            --secondary-light: #ffc046;
+            --secondary-dark: #c56000;
+            --accent: #7b1fa2;
+            --accent-light: #ae52d4;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --text-muted: #666666;
+            --background: #0a1f1c;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --gradient-primary: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+            --gradient-secondary: linear-gradient(135deg, #ff8f00 0%, #ffa726 100%);
+            --gradient-accent: linear-gradient(135deg, #7b1fa2 0%, #9c27b0 100%);
+            --gradient-landing: linear-gradient(135deg, #0a1f1c 0%, #1b3a34 50%, #0a1f1c 100%);
+            --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            --gradient-dashboard: linear-gradient(135deg, #0a1f1c 0%, #0f2924 50%, #0a1f1c 100%);
+            --shadow-light: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-medium: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 25px rgba(0, 0, 0, 0.15);
+            --shadow-glow: 0 0 20px rgba(46, 125, 50, 0.3);
+            --border-radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text-light);
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background: var(--gradient-dashboard);
+        }
+        
+        h1, h2, h3, h4, h5 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Landing Page Styles */
+        #landing-page {
+            min-height: 100vh;
+            background: var(--gradient-landing);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .landing-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 80%, rgba(46, 125, 50, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 143, 0, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(123, 31, 162, 0.06) 0%, transparent 50%);
+        }
+        
+        .landing-content {
+            text-align: center;
+            z-index: 1;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .landing-logo {
+            margin-bottom: 2rem;
+        }
+        
+        .landing-logo-icon {
+            font-size: 5rem;
+            filter: drop-shadow(0 4px 20px rgba(46, 125, 50, 0.5));
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .landing-logo h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #ffffff 0%, #a5d6a7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .landing-logo p {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 3rem;
+        }
+        
+        /* Auth Container Styles */
+        .auth-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 3rem;
+            box-shadow: var(--shadow-heavy);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 500px;
+            margin: 0 auto;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .auth-container h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text-light);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .auth-tab.active {
+            background: var(--gradient-primary);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-light);
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.3), 0 0 20px rgba(46, 125, 50, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--gradient-secondary);
+            color: var(--text-light);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: var(--shadow-medium);
+            font-family: 'Montserrat', sans-serif;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-heavy), 0 10px 20px rgba(255, 143, 0, 0.3);
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+        }
+        
+        .btn-primary:hover {
+            box-shadow: var(--shadow-heavy), 0 10px 20px rgba(46, 125, 50, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-light);
+            color: var(--primary-light);
+        }
+        
+        .btn-outline:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .auth-switch a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .auth-switch a:hover {
+            color: var(--secondary-light);
+            text-decoration: underline;
+        }
+        
+        /* Enhanced Header Styles */
+        header {
+            background: rgba(10, 31, 28, 0.9);
+            color: var(--text-light);
+            padding: 1.2rem 0;
+            box-shadow: var(--shadow-medium);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 2px 10px rgba(46, 125, 50, 0.5));
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #ffffff 0%, #a5d6a7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 8px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary-light);
+            transition: var(--transition);
+            box-shadow: 0 0 10px var(--secondary-light);
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        /* Enhanced Dashboard Styles */
+        .dashboard {
+            display: none;
+            padding: 2rem 0;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dashboard-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 80%, rgba(46, 125, 50, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 143, 0, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(123, 31, 162, 0.06) 0%, transparent 50%);
+        }
+        
+        .dashboard-floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        
+        .dashboard-floating-element {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-glass);
+            border-radius: 50%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: floatRandom 20s infinite linear;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.05);
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-medium);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            position: sticky;
+            top: 40px; /* Position below the fixed header */
+            z-index: 100;
+        }
+        
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: var(--transition);
+        }
+        
+        .dashboard-header:hover::before {
+            left: 100%;
+        }
+        
+        .dashboard-title h2 {
+            font-size: 2.5rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #ffffff 0%, #a5d6a7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .dashboard-title p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-glow);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+        }
+        
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(46, 125, 50, 0.5);
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-role {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--gradient-secondary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 143, 0, 0.3);
+        }
+        
+        /* Enhanced Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: var(--transition);
+        }
+        
+        .dashboard-card:hover::before {
+            left: 100%;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-heavy), var(--shadow-glow);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header h3 {
+            color: var(--text-light);
+            font-size: 1.4rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-icon {
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+            transition: var(--transition);
+        }
+        
+        .dashboard-card:hover .card-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .card-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-align: center;
+            margin: 1rem 0;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #ffffff 0%, #a5d6a7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+        
+        /* Enhanced Stats Section */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        
+        .stat-info h4 {
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Enhanced Charts */
+        .chart-container {
+            height: 300px;
+            margin-top: 1rem;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Enhanced Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .data-table th, .data-table td {
+            padding: 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-table th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Enhanced Forms */
+        .data-form {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-medium);
+            margin-bottom: 2rem;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Role-specific dashboard sections */
+        .role-section {
+            display: none;
+            margin-bottom: 2rem;
+        }
+        
+        .role-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .role-tasks {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .role-tasks h3 {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .task-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .permission-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: var(--gradient-secondary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: auto;
+        }
+        
+        .role-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .role-stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 1.2rem;
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .role-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .role-stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .role-stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin: 0.5rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .role-stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .action-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .action-card h4 {
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        
+        .action-card p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Role-specific colors */
+        .producer-theme {
+            --role-color: #2e7d32;
+            --role-gradient: var(--gradient-primary);
+        }
+        
+        .distributor-theme {
+            --role-color: #ff8f00;
+            --role-gradient: var(--gradient-secondary);
+        }
+        
+        .ngo-theme {
+            --role-color: #7b1fa2;
+            --role-gradient: var(--gradient-accent);
+        }
+        
+        .admin-theme {
+            --role-color: #1976d2;
+            --role-gradient: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+        }
+        
+        .role-header {
+            background: var(--role-gradient);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .role-header h2 {
+            margin-bottom: 0.5rem;
+        }
+        
+        /* 3D Scene Container */
+        #dashboard-scene-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+        
+        /* Enhanced Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        @keyframes floatRandom {
+            0% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) translateX(15px) rotate(90deg); }
+            50% { transform: translateY(0px) translateX(30px) rotate(180deg); }
+            75% { transform: translateY(20px) translateX(15px) rotate(270deg); }
+            100% { transform: translateY(0px) translateX(0px) rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .user-details {
+                text-align: center;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .landing-logo h1 {
+                font-size: 2.5rem;
+            }
+            
+            .auth-container {
+                padding: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+/* Enhanced Mobile Responsiveness */
+@media (max-width: 480px) {
+    .landing-logo h1 {
+        font-size: 2rem;
+    }
+    
+    .landing-logo-icon {
+        font-size: 3rem;
+    }
+    
+    .auth-container {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+    
+    .dashboard-header {
+        padding: 1rem;
+    }
+    
+    .dashboard-title h2 {
+        font-size: 1.8rem;
+    }
+    
+    .card-value {
+        font-size: 2rem;
+    }
+    
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+    
+    .role-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    /* Touch-friendly buttons */
+    .btn, .action-card {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    /* Better form handling on mobile */
+    .form-control {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    /* Mobile-optimized tables */
+    .data-table {
+        font-size: 0.8rem;
+    }
+    
+    .data-table th, 
+    .data-table td {
+        padding: 0.5rem;
+    }
+}
+
+/* Tablet Optimizations */
+@media (max-width: 768px) and (min-width: 481px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .quick-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Prevent horizontal scroll on mobile */
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+    
+    .container {
+        padding: 0 10px;
+    }
+}
+
+/* High-resolution displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .logo-icon, 
+    .landing-logo-icon {
+        image-rendering: -webkit-optimize-contrast;
+    }
+}
+</style>
+</head>
+<body>
+    <!-- Landing Page with Login & Registration -->
+    <div id="landing-page">
+        <div class="landing-background"></div>
+        <div class="landing-content">
+            <div class="landing-logo">
+                <div class="landing-logo-icon">🌾</div>
+                <h1>Food Security Digital System</h1>
+                <p>Connecting producers, distributors, and NGOs to ensure food security for all</p>
+            </div>
+            
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="login-tab">Login</div>
+                    <div class="auth-tab" id="register-tab">Register</div>
+                </div>
+                
+                <!-- Login Form -->
+                <div class="auth-form active" id="login-form">
+                    <h2>Welcome Back</h2>
+                    <form id="login-form-data">
+                        <div class="form-group">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" class="form-control" placeholder="Enter your username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-role">Role</label>
+                            <select id="login-role" class="form-control form-select" required>
+                                <option value="">Select your role</option>
+                                <option value="producer">Producer</option>
+                                <option value="distributor">Distributor</option>
+                                <option value="ngo">NGO</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login to Dashboard</button>
+                    </form>
+                    <div class="auth-switch">
+                        Don't have an account? <a href="#" id="switch-to-register">Register here</a>
+                    </div>
+                </div>
+                
+                <!-- Registration Form -->
+                <div class="auth-form" id="register-form">
+                    <h2>Create Account</h2>
+                    <form id="register-form-data">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="register-firstname">First Name</label>
+                                <input type="text" id="register-firstname" class="form-control" placeholder="Enter first name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-lastname">Last Name</label>
+                                <input type="text" id="register-lastname" class="form-control" placeholder="Enter last name" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email">Email Address</label>
+                            <input type="email" id="register-email" class="form-control" placeholder="Enter email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-username">Username</label>
+                            <input type="text" id="register-username" class="form-control" placeholder="Choose a username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password">Password</label>
+                            <input type="password" id="register-password" class="form-control" placeholder="Create a password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-confirm-password">Confirm Password</label>
+                            <input type="password" id="register-confirm-password" class="form-control" placeholder="Confirm your password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-role">Account Type</label>
+                            <select id="register-role" class="form-control form-select" required>
+                                <option value="">Select account type</option>
+                                <option value="producer">Food Producer</option>
+                                <option value="distributor">Distributor</option>
+                                <option value="ngo">NGO / Aid Organization</option>
+                                <option value="admin">System Administrator</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-organization">Organization (Optional)</label>
+                            <input type="text" id="register-organization" class="form-control" placeholder="Enter organization name">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-location">Location</label>
+                            <input type="text" id="register-location" class="form-control" placeholder="Enter your location" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="checkbox" id="register-terms" required>
+                            <label for="register-terms" style="display: inline; margin-left: 8px;">
+                                I agree to the <a href="#" style="color: var(--primary-light);">Terms of Service</a> and <a href="#" style="color: var(--primary-light);">Privacy Policy</a>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </form>
+                    <div class="auth-switch">
+                        Already have an account? <a href="#" id="switch-to-login">Login here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div id="dashboard-scene-container"></div>
+        <div class="dashboard-background"></div>
+        <div class="dashboard-floating-elements">
+            <div class="dashboard-floating-element" style="top: 10%; left: 5%; animation-delay: 0s; background: var(--gradient-primary);"></div>
+            <div class="dashboard-floating-element" style="top: 70%; left: 80%; animation-delay: -7s; background: var(--gradient-secondary);"></div>
+            <div class="dashboard-floating-element" style="top: 40%; left: 90%; animation-delay: -14s; background: var(--gradient-accent);"></div>
+        </div>
+        
+        <header>
+            <div class="container header-content">
+                <div class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <h1>Food Security Digital System</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" id="dashboard-link">Dashboard</a></li>
+                        <li><a href="#" id="records-link">Records</a></li>
+                        <li><a href="#" id="analytics-link">Analytics</a></li>
+                        <li><a href="#" id="logout-link">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h2 id="role-specific-title">Food Production & Distribution Dashboard</h2>
+                    <p>Welcome back, <span id="user-name">Admin User</span>! Here's your overview.</p>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-role" id="user-role">Administrator</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role-specific header -->
+            <div class="role-header" id="role-header">
+                <h2 id="role-welcome">Your Dashboard</h2>
+                <p id="role-description">Manage your food security operations</p>
+            </div>
+
+            <!-- Role-specific sections -->
+            <div class="role-section active" id="producer-section">
+                <!-- Producer Quick Actions -->
+                <div class="quick-actions">
+                    <div class="action-card" onclick="showRecordForm()">
+                        <div class="action-icon">📝</div>
+                        <h4>Record Harvest</h4>
+                        <p>Log new crop production data</p>
+                    </div>
+                    <div class="action-card" onclick="updateInventory()">
+                        <div class="action-icon">📊</div>
+                        <h4>Update Inventory</h4>
+                        <p>Manage current stock levels</p>
+                    </div>
+                    <div class="action-card" onclick="viewProductionTrends()">
+                        <div class="action-icon">📈</div>
+                        <h4>Production Trends</h4>
+                        <p>Analyze yield patterns</p>
+                    </div>
+                    <div class="action-card" onclick="manageCrops()">
+                        <div class="action-icon">🌱</div>
+                        <h4>Crop Management</h4>
+                        <p>Track planting schedules</p>
+                    </div>
+                </div>
+
+                <!-- Producer Stats -->
+                <div class="role-stats">
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">🌾</div>
+                        <div class="role-stat-value">24</div>
+                        <div class="role-stat-label">Active Crops</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">📦</div>
+                        <div class="role-stat-value">1,250 kg</div>
+                        <div class="role-stat-label">Current Inventory</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">📅</div>
+                        <div class="role-stat-value">15</div>
+                        <div class="role-stat-label">Harvests This Month</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">⭐</div>
+                        <div class="role-stat-value">98%</div>
+                        <div class="role-stat-label">Quality Rating</div>
+                    </div>
+                </div>
+
+                <!-- Producer Tasks -->
+                <div class="role-tasks">
+                    <h3><span class="task-icon">✓</span> Your Responsibilities</h3>
+                    <ul class="task-list">
+                        <li>
+                            <span class="task-icon">🌱</span>
+                            Record daily crop production data
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">💧</span>
+                            Monitor irrigation and soil conditions
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">📊</span>
+                            Update inventory levels regularly
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">🔄</span>
+                            Coordinate with distributors for pickup
+                            <span class="permission-badge">Optional</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">📝</span>
+                            Maintain production quality records
+                            <span class="permission-badge">Required</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="role-section" id="distributor-section">
+                <!-- Distributor Quick Actions -->
+                <div class="quick-actions">
+                    <div class="action-card" onclick="schedulePickup()">
+                        <div class="action-icon">🚚</div>
+                        <h4>Schedule Pickup</h4>
+                        <p>Arrange collection from producers</p>
+                    </div>
+                    <div class="action-card" onclick="manageDistribution()">
+                        <div class="action-icon">📦</div>
+                        <h4>Manage Distribution</h4>
+                        <p>Coordinate delivery schedules</p>
+                    </div>
+                    <div class="action-card" onclick="trackInventory()">
+                        <div class="action-icon">📊</div>
+                        <h4>Track Inventory</h4>
+                        <p>Monitor stock in transit</p>
+                    </div>
+                    <div class="action-card" onclick="viewRoutes()">
+                        <div class="action-icon">🗺️</div>
+                        <h4>Delivery Routes</h4>
+                        <p>Optimize distribution paths</p>
+                    </div>
+                </div>
+
+                <!-- Distributor Stats -->
+                <div class="role-stats">
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">🚛</div>
+                        <div class="role-stat-value">12</div>
+                        <div class="role-stat-label">Active Vehicles</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">📦</div>
+                        <div class="role-stat-value">850 kg</div>
+                        <div class="role-stat-label">In Transit</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">⏱️</div>
+                        <div class="role-stat-value">95%</div>
+                        <div class="role-stat-label">On-time Delivery</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">👥</div>
+                        <div class="role-stat-value">8</div>
+                        <div class="role-stat-label">Active Partners</div>
+                    </div>
+                </div>
+
+                <!-- Distributor Tasks -->
+                <div class="role-tasks">
+                    <h3><span class="task-icon">✓</span> Your Responsibilities</h3>
+                    <ul class="task-list">
+                        <li>
+                            <span class="task-icon">🚚</span>
+                            Schedule and track food pickups from producers
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">📦</span>
+                            Manage distribution to NGOs and centers
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">🌡️</span>
+                            Monitor storage conditions during transit
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">📊</span>
+                            Maintain distribution records and logs
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">🔄</span>
+                            Coordinate return logistics for containers
+                            <span class="permission-badge">Optional</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="role-section" id="ngo-section">
+                <!-- NGO Quick Actions -->
+                <div class="quick-actions">
+                    <div class="action-card" onclick="requestSupplies()">
+                        <div class="action-icon">📋</div>
+                        <h4>Request Supplies</h4>
+                        <p>Order food for distribution</p>
+                    </div>
+                    <div class="action-card" onclick="manageBeneficiaries()">
+                        <div class="action-icon">👥</div>
+                        <h4>Beneficiary Management</h4>
+                        <p>Track recipient communities</p>
+                    </div>
+                    <div class="action-card" onclick="generateReports()">
+                        <div class="action-icon">📄</div>
+                        <h4>Generate Reports</h4>
+                        <p>Create impact assessments</p>
+                    </div>
+                    <div class="action-card" onclick="coordinateAid()">
+                        <div class="action-icon">🤝</div>
+                        <h4>Coordination</h4>
+                        <p>Partner with other organizations</p>
+                    </div>
+                </div>
+
+                <!-- NGO Stats -->
+                <div class="role-stats">
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">👥</div>
+                        <div class="role-stat-value">1,250</div>
+                        <div class="role-stat-label">Beneficiaries</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">🏘️</div>
+                        <div class="role-stat-value">24</div>
+                        <div class="role-stat-label">Communities Served</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">📦</div>
+                        <div class="role-stat-value">5.2T</div>
+                        <div class="role-stat-label">Food Distributed</div>
+                    </div>
+                    <div class="role-stat-card">
+                        <div class="role-stat-icon">🤝</div>
+                        <div class="role-stat-value">8</div>
+                        <div class="role-stat-label">Active Partners</div>
+                    </div>
+                </div>
+
+                <!-- NGO Tasks -->
+                <div class="role-tasks">
+                    <h3><span class="task-icon">✓</span> Your Responsibilities</h3>
+                    <ul class="task-list">
+                        <li>
+                            <span class="task-icon">📋</span>
+                            Request and receive food supplies from distributors
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">🏘️</span>
+                            Distribute food to identified beneficiary communities
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">📊</span>
+                            Track distribution and impact metrics
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">📄</span>
+                            Generate compliance and impact reports
+                            <span class="permission-badge">Required</span>
+                        </li>
+                        <li>
+                            <span class="task-icon">🔄</span>
+                            Coordinate with government and other NGOs
+                            <span class="permission-badge">Optional</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Common dashboard elements (same for all roles) -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Total Production</h3>
+                        <span class="card-icon">📦</span>
+                    </div>
+                    <div class="card-value" id="total-production">0 kg</div>
+                    <p>This month</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Total Distribution</h3>
+                        <span class="card-icon">🚚</span>
+                    </div>
+                    <div class="card-value" id="total-distribution">0 kg</div>
+                    <p>This month</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Food Balance</h3>
+                        <span class="card-icon">⚖</span>
+                    </div>
+                    <div class="card-value" id="food-balance">0 kg</div>
+                    <p>Available for distribution</p>
+                </div>
+            </div>
+
+            <!-- Additional Analytics Section -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Production Trends</h3>
+                        <span class="card-icon">📈</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="production-chart"></canvas>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>Regional Distribution</h3>
+                        <span class="card-icon">🗺️</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="regional-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Records Section -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>Recent Records</h3>
+                    <span class="card-icon">📋</span>
+                    <button class="btn" id="add-record-btn">+ Add Record</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Food Item</th>
+                                <th>Quantity (kg)</th>
+                                <th>Location</th>
+                                <th>Recipient/Supplier</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table-body">
+                            <tr>
+                                <td>1/25/2025</td>
+                                <td>Distribution</td>
+                                <td>Maize</td>
+                                <td>500</td>
+                                <td>Baringo</td>
+                                <td>Supplier</td>
+                            </tr>
+                            <tr>
+                                <td>1/24/2025</td>
+                                <td>Production</td>
+                                <td>Beans</td>
+                                <td>350</td>
+                                <td>Farm A</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>1/23/2025</td>
+                                <td>Distribution</td>
+                                <td>Rice</td>
+                                <td>200</td>
+                                <td>Community Center</td>
+                                <td>Local NGO</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Record Form -->
+            <div class="data-form" id="record-form">
+                <h3>Add New Record</h3>
+                <form id="production-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="record-date">Date</label>
+                            <input type="date" id="record-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="record-type">Record Type</label>
+                            <select id="record-type" class="form-control" required>
+                                <option value="production">Production</option>
+                                <option value="distribution">Distribution</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="food-item">Food Item</label>
+                            <input type="text" id="food-item" class="form-control" placeholder="Enter food item" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Quantity (kg)</label>
+                            <input type="number" id="quantity" class="form-control" min="0" step="0.1" placeholder="Enter quantity" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" class="form-control" placeholder="Enter location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="recipient">Recipient/Supplier</label>
+                            <input type="text" id="recipient" class="form-control" placeholder="Enter recipient or supplier">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" class="form-control" rows="3" placeholder="Additional notes"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                    <button type="button" class="btn" id="cancel-record">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Database simulation
+        const db = {
+            users: [
+                { 
+                    id: 1,
+                    username: 'producer1', 
+                    password: 'pass123', 
+                    role: 'producer', 
+                    name: 'John Farmer',
+                    email: 'john@farm.com',
+                    organization: 'Green Valley Farms',
+                    location: 'Nakuru, Kenya',
+                    registrationDate: '2024-01-15'
+                },
+                { 
+                    id: 2,
+                    username: 'distributor1', 
+                    password: 'pass123', 
+                    role: 'distributor', 
+                    name: 'Sarah Logistics',
+                    email: 'sarah@logistics.co.ke',
+                    organization: 'QuickDistribute Ltd',
+                    location: 'Nairobi, Kenya',
+                    registrationDate: '2024-02-20'
+                },
+                { 
+                    id: 3,
+                    username: 'ngo1', 
+                    password: 'pass123', 
+                    role: 'ngo', 
+                    name: 'Food Aid Kenya',
+                    email: 'info@foodaidkenya.org',
+                    organization: 'Food Aid Kenya',
+                    location: 'Mombasa, Kenya',
+                    registrationDate: '2024-01-10'
+                },
+                { 
+                    id: 4,
+                    username: 'admin', 
+                    password: 'admin123', 
+                    role: 'admin', 
+                    name: 'System Admin',
+                    email: 'admin@foodsecurity.org',
+                    organization: 'Food Security System',
+                    location: 'Nairobi, Kenya',
+                    registrationDate: '2024-01-01'
+                }
+            ],
+            records: [],
+            currentUser: null,
+            nextUserId: 5,
+            
+            authenticate: function(username, password, role) {
+                const user = this.users.find(u => 
+                    u.username === username && 
+                    u.password === password && 
+                    u.role === role
+                );
+                if (user) {
+                    this.currentUser = user;
+                    return true;
+                }
+                return false;
+            },
+            
+            register: function(userData) {
+                // Check if username already exists
+                if (this.users.find(u => u.username === userData.username)) {
+                    return { success: false, message: 'Username already exists' };
+                }
+                
+                // Check if email already exists
+                if (this.users.find(u => u.email === userData.email)) {
+                    return { success: false, message: 'Email already registered' };
+                }
+                
+                const newUser = {
+                    id: this.nextUserId++,
+                    username: userData.username,
+                    password: userData.password,
+                    role: userData.role,
+                    name: `${userData.firstName} ${userData.lastName}`,
+                    email: userData.email,
+                    organization: userData.organization || '',
+                    location: userData.location,
+                    registrationDate: new Date().toISOString().split('T')[0]
+                };
+                
+                this.users.push(newUser);
+                return { success: true, message: 'Registration successful', user: newUser };
+            },
+            
+            getCurrentUser: function() {
+                return this.currentUser;
+            },
+            
+            addRecord: function(record) {
+                record.id = Date.now();
+                record.userId = this.currentUser.id;
+                this.records.push(record);
+                return record;
+            },
+            
+            getRecords: function() {
+                return this.records;
+            }
+        };
+
+        // DOM Elements
+        const landingPage = document.getElementById('landing-page');
+        const dashboard = document.getElementById('dashboard');
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginFormData = document.getElementById('login-form-data');
+        const registerFormData = document.getElementById('register-form-data');
+        const switchToRegister = document.getElementById('switch-to-register');
+        const switchToLogin = document.getElementById('switch-to-login');
+        
+        const userName = document.getElementById('user-name');
+        const userRole = document.getElementById('user-role');
+        const userAvatar = document.getElementById('user-avatar');
+        const logoutLink = document.getElementById('logout-link');
+        const addRecordBtn = document.getElementById('add-record-btn');
+        const recordForm = document.getElementById('record-form');
+        const cancelRecord = document.getElementById('cancel-record');
+        const productionForm = document.getElementById('production-form');
+
+        // Auth Tab Switching
+        loginTab.addEventListener('click', function() {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.classList.add('active');
+            registerForm.classList.remove('active');
+        });
+
+        registerTab.addEventListener('click', function() {
+            registerTab.classList.add('active');
+            loginTab.classList.remove('active');
+            registerForm.classList.add('active');
+            loginForm.classList.remove('active');
+        });
+
+        switchToRegister.addEventListener('click', function(e) {
+            e.preventDefault();
+            registerTab.click();
+        });
+
+        switchToLogin.addEventListener('click', function(e) {
+            e.preventDefault();
+            loginTab.click();
+        });
+
+        // Login Form Handler
+        loginFormData.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const role = document.getElementById('login-role').value;
+            
+            if (db.authenticate(username, password, role)) {
+                showDashboard();
+            } else {
+                alert('Invalid credentials. Please try again.');
+            }
+        });
+
+        // Registration Form Handler
+        registerFormData.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('register-firstname').value;
+            const lastName = document.getElementById('register-lastname').value;
+            const email = document.getElementById('register-email').value;
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const role = document.getElementById('register-role').value;
+            const organization = document.getElementById('register-organization').value;
+            const location = document.getElementById('register-location').value;
+            const terms = document.getElementById('register-terms').checked;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                alert('Passwords do not match. Please try again.');
+                return;
+            }
+            
+            if (!terms) {
+                alert('Please agree to the Terms of Service and Privacy Policy.');
+                return;
+            }
+            
+            const registrationResult = db.register({
+                firstName,
+                lastName,
+                email,
+                username,
+                password,
+                role,
+                organization,
+                location
+            });
+            
+            if (registrationResult.success) {
+                alert('Registration successful! You can now login with your credentials.');
+                loginTab.click();
+                registerFormData.reset();
+            } else {
+                alert(registrationResult.message);
+            }
+        });
+
+        // Logout Handler
+        logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showLandingPage();
+        });
+
+        // Record Form Handlers
+        addRecordBtn.addEventListener('click', function() {
+            recordForm.style.display = 'block';
+            document.getElementById('record-date').valueAsDate = new Date();
+        });
+
+        cancelRecord.addEventListener('click', function() {
+            recordForm.style.display = 'none';
+            productionForm.reset();
+        });
+
+        productionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const record = {
+                date: document.getElementById('record-date').value,
+                type: document.getElementById('record-type').value,
+                foodItem: document.getElementById('food-item').value,
+                quantity: parseFloat(document.getElementById('quantity').value),
+                location: document.getElementById('location').value,
+                recipient: document.getElementById('recipient').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            db.addRecord(record);
+            alert('Record added successfully!');
+            recordForm.style.display = 'none';
+            productionForm.reset();
+            updateDashboard();
+        });
+
+        // Page Navigation Functions
+        function showLandingPage() {
+            landingPage.style.display = 'flex';
+            dashboard.style.display = 'none';
+            loginFormData.reset();
+            registerFormData.reset();
+        }
+
+        function showDashboard() {
+            landingPage.style.display = 'none';
+            dashboard.style.display = 'block';
+            
+            const currentUser = db.getCurrentUser();
+            userName.textContent = currentUser.name;
+            userRole.textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+            userAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Setup role-specific dashboard
+            setupRoleBasedDashboard(currentUser);
+            
+            updateDashboard();
+            initDashboard();
+        }
+
+        // Role-specific functionality
+        function setupRoleBasedDashboard(user) {
+            const role = user.role;
+            const roleHeader = document.getElementById('role-header');
+            const roleWelcome = document.getElementById('role-welcome');
+            const roleDescription = document.getElementById('role-description');
+            const roleTitle = document.getElementById('role-specific-title');
+            
+            // Hide all role sections first
+            document.querySelectorAll('.role-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove all theme classes
+            document.body.classList.remove('producer-theme', 'distributor-theme', 'ngo-theme', 'admin-theme');
+            
+            // Apply role-specific theme and content
+            switch(role) {
+                case 'producer':
+                    document.body.classList.add('producer-theme');
+                    document.getElementById('producer-section').classList.add('active');
+                    roleWelcome.textContent = 'Farm Production Dashboard';
+                    roleDescription.textContent = 'Manage your agricultural production and inventory';
+                    roleTitle.textContent = 'Food Production Dashboard';
+                    break;
+                    
+                case 'distributor':
+                    document.body.classList.add('distributor-theme');
+                    document.getElementById('distributor-section').classList.add('active');
+                    roleWelcome.textContent = 'Distribution Management Dashboard';
+                    roleDescription.textContent = 'Coordinate food logistics and delivery operations';
+                    roleTitle.textContent = 'Food Distribution Dashboard';
+                    break;
+                    
+                case 'ngo':
+                    document.body.classList.add('ngo-theme');
+                    document.getElementById('ngo-section').classList.add('active');
+                    roleWelcome.textContent = 'Food Aid Distribution Dashboard';
+                    roleDescription.textContent = 'Manage food distribution to beneficiary communities';
+                    roleTitle.textContent = 'Food Aid Management Dashboard';
+                    break;
+                    
+                case 'admin':
+                    document.body.classList.add('admin-theme');
+                    // Admin can see all sections or have special admin section
+                    document.getElementById('producer-section').classList.add('active');
+                    roleWelcome.textContent = 'System Administration Dashboard';
+                    roleDescription.textContent = 'Monitor and manage all food security operations';
+                    roleTitle.textContent = 'System Administration Dashboard';
+                    break;
+            }
+        }
+
+        // Role-specific action functions
+        function showRecordForm() {
+            document.getElementById('record-form').style.display = 'block';
+            document.getElementById('record-date').valueAsDate = new Date();
+        }
+
+        function updateInventory() {
+            alert('Inventory management feature would open here');
+        }
+
+        function viewProductionTrends() {
+            alert('Production trends analysis would display here');
+        }
+
+        function manageCrops() {
+            alert('Crop management interface would open here');
+        }
+
+        function schedulePickup() {
+            alert('Pickup scheduling interface would open here');
+        }
+
+        function manageDistribution() {
+            alert('Distribution management panel would open here');
+        }
+
+        function trackInventory() {
+            alert('Inventory tracking dashboard would display here');
+        }
+
+        function viewRoutes() {
+            alert('Delivery route optimization would display here');
+        }
+
+        function requestSupplies() {
+            alert('Supply request form would open here');
+        }
+
+        function manageBeneficiaries() {
+            alert('Beneficiary management system would open here');
+        }
+
+        function generateReports() {
+            alert('Report generation tool would open here');
+        }
+
+        function coordinateAid() {
+            alert('Coordination platform would open here');
+        }
+
+        // Dashboard Update
+        function updateDashboard() {
+            const records = db.getRecords();
+            let totalProduction = 0;
+            let totalDistribution = 0;
+            
+            records.forEach(record => {
+                if (record.type === 'production') {
+                    totalProduction += record.quantity;
+                } else if (record.type === 'distribution') {
+                    totalDistribution += record.quantity;
+                }
+            });
+            
+            document.getElementById('total-production').textContent = totalProduction.toFixed(1) + ' kg';
+            document.getElementById('total-distribution').textContent = totalDistribution.toFixed(1) + ' kg';
+            document.getElementById('food-balance').textContent = (totalProduction - totalDistribution).toFixed(1) + ' kg';
+        }
+
+        // Enhanced 3D Scene for Dashboard
+        function initDashboardScene() {
+            const container = document.getElementById('dashboard-scene-container');
+            if (!container) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ 
+                alpha: true,
+                antialias: true 
+            });
+            
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // Create floating particles for dashboard
+            const particleGeometry = new THREE.BufferGeometry();
+            const particleCount = 1000;
+            const posArray = new Float32Array(particleCount * 3);
+            
+            for(let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 100;
+            }
+            
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                size: 0.1,
+                color: 0x2e7d32,
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            const particlesMesh = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particlesMesh);
+            
+            // Add floating geometric shapes
+            const geometries = [
+                new THREE.IcosahedronGeometry(1, 0),
+                new THREE.OctahedronGeometry(1.2, 0),
+                new THREE.TetrahedronGeometry(0.8, 0)
+            ];
+            
+            const shapes = [];
+            for (let i = 0; i < 15; i++) {
+                const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+                const material = new THREE.MeshPhongMaterial({ 
+                    color: i % 3 === 0 ? 0x2e7d32 : i % 3 === 1 ? 0xff8f00 : 0x7b1fa2,
+                    transparent: true, 
+                    opacity: 0.1,
+                    shininess: 100
+                });
+                
+                const shape = new THREE.Mesh(geometry, material);
+                shape.position.x = (Math.random() - 0.5) * 50;
+                shape.position.y = (Math.random() - 0.5) * 30;
+                shape.position.z = (Math.random() - 0.5) * 50;
+                
+                shapes.push(shape);
+                scene.add(shape);
+            }
+            
+            // Enhanced lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0x2e7d32, 0.5);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            const pointLight = new THREE.PointLight(0xff8f00, 0.4, 50);
+            pointLight.position.set(-5, -5, 5);
+            scene.add(pointLight);
+            
+            camera.position.z = 25;
+            
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.001;
+                
+                // Animate particles
+                particlesMesh.rotation.x = time * 0.1;
+                particlesMesh.rotation.y = time * 0.2;
+                
+                // Animate shapes
+                shapes.forEach((shape, index) => {
+                    shape.rotation.x += 0.01;
+                    shape.rotation.y += 0.005;
+                    shape.position.y += Math.sin(time + index) * 0.01;
+                });
+                
+                // Gentle camera movement
+                camera.position.x = Math.sin(time * 0.1) * 2;
+                camera.position.y = Math.cos(time * 0.2) * 1;
+                camera.lookAt(scene.position);
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            // Production Trends Chart
+            const productionCtx = document.getElementById('production-chart');
+            if (!productionCtx) return;
+            
+            new Chart(productionCtx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Production',
+                        data: [1200, 1900, 1500, 2000, 1800, 2200],
+                        borderColor: '#2e7d32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Distribution',
+                        data: [1000, 1700, 1300, 1800, 1600, 2000],
+                        borderColor: '#ff8f00',
+                        backgroundColor: 'rgba(255, 143, 0, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'white'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Regional Distribution Chart
+            const regionalCtx = document.getElementById('regional-chart');
+            if (!regionalCtx) return;
+            
+            new Chart(regionalCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['North Region', 'South Region', 'East Region', 'West Region'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            '#2e7d32',
+                            '#4caf50',
+                            '#81c784',
+                            '#a5d6a7'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize everything when dashboard loads
+        function initDashboard() {
+            initDashboardScene();
+            initCharts();
+        }
+
+        // Start with landing page
+        showLandingPage();
+    </script>
+</body>
+</html>
